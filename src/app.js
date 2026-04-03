@@ -1,5 +1,7 @@
 // src/app.js
 import express from "express";
+import cors from "cors";
+import helmet from "helmet";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 
@@ -8,6 +10,10 @@ import recordRoutes from "./routes/recordRoutes.js";
 
 dotenv.config();
 const app = express();
+
+// Security middleware
+app.use(helmet());
+app.use(cors());
 
 app.use(express.json());
 
