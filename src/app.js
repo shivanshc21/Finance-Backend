@@ -7,6 +7,7 @@ import connectDB from "./config/db.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import recordRoutes from "./routes/recordRoutes.js";
+import twoFactorRoutes from "./routes/twoFactorRoutes.js";
 
 dotenv.config();
 const app = express();
@@ -18,6 +19,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
+app.use("/api/2fa", twoFactorRoutes);
 app.use("/api/records", recordRoutes);
 
 app.get("/", (req, res) => res.send("API Running"));

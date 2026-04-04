@@ -5,6 +5,8 @@ A secure, role-based backend application for financial management built with Nod
 ## Features
 
 - **User Authentication** - Secure JWT-based authentication with bcryptjs password hashing
+- **Two-Factor Authentication (2FA)** - TOTP-based 2FA with authenticator apps (Google Authenticator, Authy, etc.)
+- **Account Security** - Account locking after failed login attempts, backup codes for 2FA recovery
 - **Role-Based Access Control** - Three user roles: viewer, analyst, and admin
 - **Financial Records Management** - Create, read, update, and delete income/expense records
 - **User Ownership** - Records are tied to users; users can only access their own financial data
@@ -115,9 +117,114 @@ Content-Type: application/json
   "password": "securePassword123"
 }
 
+Response (if 2FA disabled):
+{
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "user": {
+    "id": "user_id",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "role": "viewer"
+  }
+}
+
+Response (if 2FA enabled):
+{
+  "message": "2FA required",
+  "tempToken": "temporary_jwt_token",
+  "userId": "user_id",
+  "requiresTwoFactor": true
+}
+```
+
+### Two-Factor Authentication (2FA)
+
+All 2FA endpoints use TOTP (Time-based One-Time Password) with authenticator apps like Google Authenticator, Microsoft Authenticator, or Authy.
+
+**Enable 2FA - Get Secret & QR Code**
+
+```
+POST /api/2fa/enable
+Authorization: Bearer <token>
+
 Response:
 {
-  "token": "eyJhbGciOiJIUzI1NiIs..."
+  "message": "2FA setup initiated. Verify with your authenticator app.",
+  "secret": "JBSWY3DPEBLW64TMMQ2HY2LOM4",
+  "qrCode": "data:image/png;base64,iVBORw0KGgo...",
+  "backupCodes": ["A1B2C3D4", "E5F6G7H8", ...]
+}
+```
+
+**Verify 2FA Token & Enable**
+
+```
+POST /api/2fa/verify-enable
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "token": "123456"
+}
+
+Response:
+{
+  "message": "2FA enabled successfully",
+  "backupCodes": ["A1B2C3D4", "E5F6G7H8", ...]
+}
+```
+
+**Verify 2FA During Login**
+
+```
+POST /api/2fa/verify-login
+Content-Type: application/json
+
+{
+  "userId": "user_id",
+  "token": "123456"
+}
+
+Response:
+{
+  "message": "2FA verified successfully",
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "user": {
+    "id": "user_id",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "role": "viewer"
+  }
+}
+```
+
+**Get 2FA Status**
+
+```
+GET /api/2fa/status
+Authorization: Bearer <token>
+
+Response:
+{
+  "twoFactorEnabled": true,
+  "backupCodesRemaining": 8
+}
+```
+
+**Disable 2FA**
+
+```
+POST /api/2fa/disable
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "password": "your_password"
+}
+
+Response:
+{
+  "message": "2FA disabled successfully"
 }
 ```
 
@@ -174,13 +281,17 @@ Authorization: Bearer <token>
 
 ## Security Features
 
-- ✅ JWT-based authentication
+- ✅ JWT-based authentication with token expiration
+- ✅ Two-Factor Authentication (2FA) with TOTP support
+- ✅ Backup codes for 2FA recovery (10 codes per user)
+- ✅ Account locking after 5 failed login attempts (15 minutes)
 - ✅ Password hashing with bcryptjs (10 salt rounds)
 - ✅ CORS protection
 - ✅ Security headers (Helmet)
 - ✅ Record ownership validation
 - ✅ Token expiration and validation
 - ✅ Role-based access control
+- ✅ Login attempt tracking
 
 ## Error Handling
 
@@ -206,6 +317,8 @@ The API returns appropriate HTTP status codes:
 - **mongoose** - MongoDB object modeling
 - **jsonwebtoken** - JWT authentication
 - **bcryptjs** - Password hashing
+- **speakeasy** - TOTP/2FA generation and verification
+- **qrcode** - QR code generation for 2FA setup
 - **dotenv** - Environment variable management
 - **cors** - Cross-Origin Resource Sharing
 - **helmet** - Security headers

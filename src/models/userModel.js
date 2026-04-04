@@ -13,7 +13,22 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ["active", "inactive"],
     default: "active"
-  }
+  },
+  twoFactorEnabled: {
+    type: Boolean,
+    default: false
+  },
+  twoFactorSecret: {
+    type: String,
+    default: null
+  },
+  backupCodes: [String],
+  lastLogin: Date,
+  loginAttempts: {
+    type: Number,
+    default: 0
+  },
+  lockedUntil: Date
 }, { timestamps: true });
 
 export default mongoose.model("User", userSchema);
