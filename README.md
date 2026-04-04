@@ -74,19 +74,23 @@ src/
 ├── config/
 │   └── db.js             # MongoDB connection configuration
 ├── controllers/
-│   ├── authController.js      # User registration and login
-│   ├── recordController.js    # Record CRUD operations
-│   └── dashboardController.js # Dashboard summary
+│   ├── authController.js           # User registration and login
+│   ├── recordController.js         # Record CRUD operations
+│   ├── dashboardController.js      # Dashboard summary
+│   └── twoFactorController.js      # Two-factor authentication logic
 ├── middlewares/
-│   ├── authMiddleware.js      # JWT verification
-│   └── roleMiddleware.js      # Role-based authorization
+│   ├── authMiddleware.js           # JWT verification with error handling
+│   └── roleMiddleware.js           # Role-based authorization
 ├── models/
-│   ├── userModel.js      # User schema
-│   └── recordModel.js    # Financial record schema
+│   ├── userModel.js                # User schema with 2FA fields
+│   └── recordModel.js              # Financial record schema
 ├── routes/
-│   ├── authRoutes.js     # Authentication endpoints
-│   └── recordRoutes.js   # Record management endpoints
-└── services/             # Business logic layer (for future use)
+│   ├── authRoutes.js               # Authentication endpoints
+│   ├── recordRoutes.js             # Record management endpoints
+│   └── twoFactorRoutes.js          # 2FA endpoints
+├── utils/
+│   └── validators.js               # Input validation rules
+└── services/                        # Business logic layer (for future use)
 ```
 
 ## API Endpoints
