@@ -54,6 +54,14 @@ export const enableTwoFactor = async (req, res) => {
 // Verify 2FA token and enable
 export const verifyAndEnableTwoFactor = async (req, res) => {
   try {
+    if (!req.body)
+      return res
+        .status(400)
+        .json({
+          message:
+            "Request body is required. Ensure Content-Type is application/json",
+        });
+
     const { token } = req.body;
     const userId = req.user.id;
 
@@ -89,6 +97,14 @@ export const verifyAndEnableTwoFactor = async (req, res) => {
 // Verify 2FA token during login
 export const verifyTwoFactorToken = async (req, res) => {
   try {
+    if (!req.body)
+      return res
+        .status(400)
+        .json({
+          message:
+            "Request body is required. Ensure Content-Type is application/json",
+        });
+
     const { userId, token } = req.body;
 
     if (!userId || !token)
@@ -151,6 +167,14 @@ export const verifyTwoFactorToken = async (req, res) => {
 // Disable 2FA
 export const disableTwoFactor = async (req, res) => {
   try {
+    if (!req.body)
+      return res
+        .status(400)
+        .json({
+          message:
+            "Request body is required. Ensure Content-Type is application/json",
+        });
+
     const { password } = req.body;
     const userId = req.user.id;
 
