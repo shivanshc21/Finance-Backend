@@ -7,6 +7,7 @@ A secure, role-based backend application for financial management built with Nod
 - **User Authentication** - Secure JWT-based authentication with bcryptjs password hashing
 - **Two-Factor Authentication (2FA)** - TOTP-based 2FA with authenticator apps (Google Authenticator, Authy, etc.)
 - **Account Security** - Account locking after failed login attempts, backup codes for 2FA recovery
+- **Input Validation** - Comprehensive validation for all inputs (email, password, amounts, dates, etc.)
 - **Role-Based Access Control** - Three user roles: viewer, analyst, and admin
 - **Financial Records Management** - Create, read, update, and delete income/expense records
 - **User Ownership** - Records are tied to users; users can only access their own financial data
@@ -298,11 +299,62 @@ Authorization: Bearer <token>
 The API returns appropriate HTTP status codes:
 
 - `200` - Success
-- `400` - Bad request
+- `400` - Bad request (includes validation errors)
 - `401` - Unauthorized (missing or invalid token)
 - `403` - Forbidden (insufficient permissions)
 - `404` - Not found or unauthorized access
+- `429` - Too many requests / Account locked
 - `500` - Server error
+
+## Input Validation
+
+All endpoints validate input data to ensure data integrity and security.
+
+**Validation Rules:**
+
+### User Registration
+
+- `name` - Required, minimum 2 characters
+- `email` - Required, must be valid email format
+- `password` - Required, minimum 8 characters, must include uppercase letter and number
+- `role` - Optional, must be one of: viewer, analyst, admin
+
+### User Login
+
+- `email` - Required, must be valid email format
+- `password` - Required
+
+### Financial Records
+
+- `amount` - Required, must be positive number
+- `type` - Required, must be either "income" or "expense"
+- `category` - Required, minimum 2 characters
+- `date` - Optional, must be ISO 8601 format
+- `notes` - Optional, maximum 500 characters
+
+### 2FA Operations
+
+- `token` - Required, 6-8 characters, alphanumeric
+- `userId` - Required for 2FA login, must be valid MongoDB ID
+- `password` - Required for disabling 2FA
+
+**Example Validation Error Response:**
+
+```json
+{
+  "message": "Validation failed",
+  "errors": [
+    {
+      "field": "email",
+      "message": "Invalid email address"
+    },
+    {
+      "field": "password",
+      "message": "Password must be at least 8 characters"
+    }
+  ]
+}
+```
 
 ## Requirements
 
@@ -317,6 +369,7 @@ The API returns appropriate HTTP status codes:
 - **mongoose** - MongoDB object modeling
 - **jsonwebtoken** - JWT authentication
 - **bcryptjs** - Password hashing
+- **express-validator** - Input validation and sanitization
 - **speakeasy** - TOTP/2FA generation and verification
 - **qrcode** - QR code generation for 2FA setup
 - **dotenv** - Environment variable management
