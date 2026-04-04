@@ -30,7 +30,9 @@ export const login = async (req, res) => {
 
     // Check account lock
     if (user.lockedUntil && new Date() < new Date(user.lockedUntil)) {
-      return res.status(429).json({ message: "Account locked. Try again later." });
+      return res
+        .status(429)
+        .json({ message: "Account locked. Try again later." });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -53,7 +55,7 @@ export const login = async (req, res) => {
       const tempToken = jwt.sign(
         { id: user._id, temp: true },
         process.env.JWT_SECRET,
-        { expiresIn: "5m" }
+        { expiresIn: "5m" },
       );
 
       await user.save();
@@ -61,14 +63,14 @@ export const login = async (req, res) => {
         message: "2FA required",
         tempToken: tempToken,
         userId: user._id,
-        requiresTwoFactor: true
+        requiresTwoFactor: true,
       });
     }
 
     // If 2FA not enabled, complete login
     const token = jwt.sign(
       { id: user._id, role: user.role },
-      process.env.JWT_SECRET
+      process.env.JWT_SECRET,
     );
 
     user.lastLogin = new Date();
@@ -80,8 +82,8 @@ export const login = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
-      }
+        role: user.role,
+      },
     });
   } catch (error) {
     res.status(500).json({ message: error.message });

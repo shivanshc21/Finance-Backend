@@ -19,13 +19,14 @@ export const enableTwoFactor = async (req, res) => {
     const user = await User.findById(userId);
 
     if (!user) return res.status(404).json({ message: "User not found" });
-    if (user.twoFactorEnabled) return res.status(400).json({ message: "2FA already enabled" });
+    if (user.twoFactorEnabled)
+      return res.status(400).json({ message: "2FA already enabled" });
 
     // Generate secret
     const secret = speakeasy.generateSecret({
       name: `Finance Backend (${user.email})`,
       issuer: "Finance Backend",
-      length: 32
+      length: 32,
     });
 
     // Generate QR code
@@ -43,7 +44,7 @@ export const enableTwoFactor = async (req, res) => {
       message: "2FA setup initiated. Verify with your authenticator app.",
       secret: secret.base32,
       qrCode: qrCodeUrl,
-      backupCodes: backupCodes
+      backupCodes: backupCodes,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -66,10 +67,11 @@ export const verifyAndEnableTwoFactor = async (req, res) => {
       secret: user.twoFactorSecret,
       encoding: "base32",
       token: token,
-      window: 2 // Allow 2 time windows (30 seconds each)
+      window: 2, // Allow 2 time windows (30 seconds each)
     });
 
-    if (!verified) return res.status(400).json({ message: "Invalid or expired token" });
+    if (!verified)
+      return res.status(400).json({ message: "Invalid or expired token" });
 
     // Enable 2FA
     user.twoFactorEnabled = true;
@@ -77,7 +79,7 @@ export const verifyAndEnableTwoFactor = async (req, res) => {
 
     res.json({
       message: "2FA enabled successfully",
-      backupCodes: user.backupCodes
+      backupCodes: user.backupCodes,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -89,12 +91,14 @@ export const verifyTwoFactorToken = async (req, res) => {
   try {
     const { userId, token } = req.body;
 
-    if (!userId || !token) return res.status(400).json({ message: "User ID and token required" });
+    if (!userId || !token)
+      return res.status(400).json({ message: "User ID and token required" });
 
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
-    if (!user.twoFactorEnabled) return res.status(400).json({ message: "2FA not enabled" });
+    if (!user.twoFactorEnabled)
+      return res.status(400).json({ message: "2FA not enabled" });
 
     // Check if using backup code
     const backupCodeIndex = user.backupCodes.indexOf(token.toUpperCase());
@@ -106,7 +110,7 @@ export const verifyTwoFactorToken = async (req, res) => {
         secret: user.twoFactorSecret,
         encoding: "base32",
         token: token,
-        window: 2
+        window: 2,
       });
     } else {
       // Remove used backup code
@@ -114,13 +118,14 @@ export const verifyTwoFactorToken = async (req, res) => {
       await user.save();
     }
 
-    if (!verified) return res.status(401).json({ message: "Invalid 2FA token" });
+    if (!verified)
+      return res.status(401).json({ message: "Invalid 2FA token" });
 
     // 2FA verified - generate JWT token to complete login
     const jwt = await import("jsonwebtoken");
     const loginToken = jwt.default.sign(
       { id: user._id, role: user.role },
-      process.env.JWT_SECRET
+      process.env.JWT_SECRET,
     );
 
     user.lastLogin = new Date();
@@ -135,8 +140,8 @@ export const verifyTwoFactorToken = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
-      }
+        role: user.role,
+      },
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -149,7 +154,8 @@ export const disableTwoFactor = async (req, res) => {
     const { password } = req.body;
     const userId = req.user.id;
 
-    if (!password) return res.status(400).json({ message: "Password required" });
+    if (!password)
+      return res.status(400).json({ message: "Password required" });
 
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -181,7 +187,7 @@ export const getTwoFactorStatus = async (req, res) => {
 
     res.json({
       twoFactorEnabled: user.twoFactorEnabled,
-      backupCodesRemaining: user.backupCodes ? user.backupCodes.length : 0
+      backupCodesRemaining: user.backupCodes ? user.backupCodes.length : 0,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });

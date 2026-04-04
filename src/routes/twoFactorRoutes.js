@@ -4,7 +4,7 @@ import {
   verifyAndEnableTwoFactor,
   verifyTwoFactorToken,
   disableTwoFactor,
-  getTwoFactorStatus
+  getTwoFactorStatus,
 } from "../controllers/twoFactorController.js";
 import { protect } from "../middlewares/authMiddleware.js";
 
